@@ -97,8 +97,10 @@ tr.chk td:first-child{font-weight:600}
 .rep td.v{text-align:right;white-space:nowrap;font-weight:600;width:7em;font-variant-numeric:tabular-nums}
 .rep td.u{color:#555;white-space:nowrap;width:3.5em}
 .rep .ok{color:#0a7a45;font-weight:700}.rep .bad{color:#c8102e;font-weight:700}
-.rep .res{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start;break-inside:avoid}
-.rep .res svg{width:100%;height:190px;border:1px solid #e3e4e6}
+.rep .res{break-inside:avoid}
+.rep .rastr{break-inside:avoid}
+.rep .rastr svg{display:block;width:100%;height:auto;max-height:120mm;margin:0 auto}
+.rep .rastr p{margin:4px 0 0;color:#333}
 .rep .gar{margin-top:12px;padding:8px 10px;border:1px solid #111;break-inside:avoid}
 .rep .foot{margin-top:10px;color:#555;font-size:11px;display:flex;justify-content:space-between}
 @media(max-width:600px){.rep{padding:16px 12px}.rep .meta{grid-template-columns:auto 1fr}.rep .res{grid-template-columns:1fr}}
@@ -391,10 +393,12 @@ function repVal(k,d){
   if(k==='dl'||k==='db')return f(R[k]);
   return esc(f(R[k],d==null?null:d));
 }
-function rastrSvg(W,H){const A=R.A,B=R.B,m=26;if(!(A>0&&B>0))return'';const wm=Math.max(1.4,4*A),sc=(W-2*m)/wm,hm=(H-2*m)/sc;let c='';
-  for(let j=0;j*B<=hm;j++)for(let i=-1;i*A<=wm+A;i++){const x=i*A+(j%2?A/2:0)+A/2,y=j*B+B/2;if(x<0||x>wm||y>hm)continue;c+=`<circle cx="${m+x*sc}" cy="${m+y*sc}" r="5" fill="#ff4f00"/>`}
-  const ax=m+A/2*sc,ay=m+B/2*sc;
-  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${c}<line x1="${ax}" y1="${m-6}" x2="${ax+A*sc}" y2="${m-6}" stroke="#111"/><text x="${ax+A*sc/2}" y="${m-10}" font-size="11" text-anchor="middle">A = ${f(A,2)} m</text><line x1="10" y1="${ay}" x2="10" y2="${ay+B*sc}" stroke="#111"/><text x="14" y="${ay+B*sc/2}" font-size="11" dominant-baseline="middle">B = ${f(B,2)} m</text></svg>`}
+function rastrSvg(W,H){const A=R.A,B=R.B,dl=R.dl,db=R.db,m=40;if(!(A>0&&B>0&&dl>0&&db>0))return'';
+  const wm=Math.max(1.6,4*A),sc=(W-m*2)/wm,hm=(H-m*2)/sc,X=x=>m+x*sc,Y=y=>m+y*sc;let g='',c='';
+  for(let j=0;j*db<hm+db;j++)for(let i=-1;i*dl<wm+dl;i++){const x0=i*dl+(j%2?dl/2:0);g+=`<rect x="${X(x0)}" y="${Y(j*db)}" width="${dl*sc}" height="${db*sc}" fill="#f4f5f6" stroke="#9a9fa6" stroke-width="1.5"/>`}
+  for(let j=0;j*B<=hm+1e-9;j++)for(let i=-1;i*A<=wm+A;i++){const x=i*A+(j%2?A/2:0)+A/2,y=j*B+B/2;if(x<0||x>wm||y>hm)continue;c+=`<circle cx="${X(x)}" cy="${Y(y)}" r="${Math.max(4,Math.min(9,A*sc*.09))}" fill="#ff4f00"/>`}
+  const ax=X(A/2),ay=Y(B/2),dim=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#111" stroke-width="1.2"/><circle cx="${x1}" cy="${y1}" r="2.2" fill="#111"/><circle cx="${x2}" cy="${y2}" r="2.2" fill="#111"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Rastr kotvení"><defs><clipPath id="clR"><rect x="${m}" y="${m}" width="${W-2*m}" height="${H-2*m}"/></clipPath></defs><g clip-path="url(#clR)">${g}${c}</g><rect x="${m}" y="${m}" width="${W-2*m}" height="${H-2*m}" fill="none" stroke="#111" stroke-width=".8"/>${dim(ax,m-14,ax+A*sc,m-14)}<text x="${ax+A*sc/2}" y="${m-20}" font-size="14" font-weight="600" text-anchor="middle">A = ${f(A,2)} m</text>${dim(m-14,ay,m-14,ay+B*sc)}<text x="${m-20}" y="${ay+B*sc/2}" font-size="14" font-weight="600" text-anchor="middle" transform="rotate(-90 ${m-20} ${ay+B*sc/2})">B = ${f(B,2)} m</text></svg>`}
 function renderRep(){
   const today=new Date().toLocaleDateString('cs-CZ');
   const secs=K.slice(0,-1).map(([t,rows])=>`<h2>${t}</h2><table>${rows.map(([l,sy,k,u,d])=>`<tr><td>${l.replace(/<span id="o_lblKotev"><\/span>/,'potřebný počet rámových kotev '+esc(R.kotva))}</td><td class="s">${sy}</td><td class="v">${repVal(k,d)}</td><td class="u">${u||''}</td></tr>`).join('')}</table>`).join('');
@@ -412,7 +416,8 @@ function renderRep(){
    <tr><td>tl. nenosné vrstvy t<sub>fix</sub></td><td class="v">${f(R.tfix,0)}</td><td class="u">mm</td></tr>
    <tr><td>min. délka kotvy</td><td class="v">${esc(typeof R.l==='number'?f(R.l,0):R.l)}</td><td class="u">mm</td></tr>
    <tr><td>doporučená kotva</td><td class="v">${kv?esc(kv[1]):'–'}</td><td class="u">${kv?kv[0]:''}</td></tr>
-  </table>${rastrSvg(360,190)}</div>
+  </table></div>
+  <h2>Rastr kotvení</h2><div class="rastr">${rastrSvg(680,480)}<p>Kotvy v rastru ${esc(R.rastr)} m (vodorovně × svisle) s posunem řad o A/2, pod nimi izolační desky ${f(R.dl)} × ${f(R.db)} m uložené na vazbu. Plocha na 1 kotvu A2 = ${f(R.A2,3)} m², tj. ${f(R.nKotev,2)} ks/m².</p></div>
   <div class="gar">Výše vypracovaným posudkem garantujeme, že tento je proveden v souladu s níže uvedenou platnou dokumentací vydanou TZÚS Praha, s.p. – pobočka Brno.<br><b>Technická zpráva č. 060-058053</b></div>
   <div class="foot"><span>HeavyFix – posouzení kotvení</span><span>${today}</span></div>`;
 }
