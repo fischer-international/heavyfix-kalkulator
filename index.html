@@ -394,8 +394,8 @@ function repVal(k,d){
   return esc(f(R[k],d==null?null:d));
 }
 function rastrSvg(W,H){const A=R.A,B=R.B,dl=R.dl,db=R.db,m=40;if(!(A>0&&B>0&&dl>0&&db>0))return'';
-  const wm=Math.max(1.6,4*A),sc=(W-m*2)/wm,hm=(H-m*2)/sc,X=x=>m+x*sc,Y=y=>m+y*sc;let g='',c='';
-  for(let j=0;j*db<hm+db;j++)for(let i=-1;i*dl<wm+dl;i++){const x0=i*dl+(j%2?dl/2:0);g+=`<rect x="${X(x0)}" y="${Y(j*db)}" width="${dl*sc}" height="${db*sc}" fill="#f4f5f6" stroke="#9a9fa6" stroke-width="1.5"/>`}
+  const wm=Math.max(1.6,4*A),sc=(W-m*2)/wm,hm=2*db;H=Math.round(hm*sc+2*m);const X=x=>m+x*sc,Y=y=>m+y*sc;let g='',c='';
+  for(let j=0;j<2;j++)for(let i=-1;i*dl<wm+dl;i++){const x0=i*dl+(j%2?dl/2:0);g+=`<rect x="${X(x0)}" y="${Y(j*db)}" width="${dl*sc}" height="${db*sc}" fill="#f4f5f6" stroke="#9a9fa6" stroke-width="1.5"/>`}
   for(let j=0;j*B<=hm+1e-9;j++)for(let i=-1;i*A<=wm+A;i++){const x=i*A+(j%2?A/2:0)+A/2,y=j*B+B/2;if(x<0||x>wm||y>hm)continue;c+=`<circle cx="${X(x)}" cy="${Y(y)}" r="${Math.max(4,Math.min(9,A*sc*.09))}" fill="#ff4f00"/>`}
   const ax=X(A/2),ay=Y(B/2),dim=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#111" stroke-width="1.2"/><circle cx="${x1}" cy="${y1}" r="2.2" fill="#111"/><circle cx="${x2}" cy="${y2}" r="2.2" fill="#111"/>`;
   return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Rastr kotvení"><defs><clipPath id="clR"><rect x="${m}" y="${m}" width="${W-2*m}" height="${H-2*m}"/></clipPath></defs><g clip-path="url(#clR)">${g}${c}</g><rect x="${m}" y="${m}" width="${W-2*m}" height="${H-2*m}" fill="none" stroke="#111" stroke-width=".8"/>${dim(ax,m-14,ax+A*sc,m-14)}<text x="${ax+A*sc/2}" y="${m-20}" font-size="14" font-weight="600" text-anchor="middle">A = ${f(A,2)} m</text>${dim(m-14,ay,m-14,ay+B*sc)}<text x="${m-20}" y="${ay+B*sc/2}" font-size="14" font-weight="600" text-anchor="middle" transform="rotate(-90 ${m-20} ${ay+B*sc/2})">B = ${f(B,2)} m</text></svg>`}
