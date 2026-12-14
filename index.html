@@ -407,7 +407,7 @@ function renderRep(){
   const secs=K.slice(0,-1).map(([t,rows])=>`<h2>${t}</h2><table>${rows.map(([l,sy,k,u,d])=>`<tr><td>${l.replace(/<span id="o_lblKotev"><\/span>/,'potřebný počet rámových kotev '+esc(R.kotva))}</td><td class="s">${sy}</td><td class="v">${repVal(k,d)}</td><td class="u">${u||''}</td></tr>`).join('')}</table>`).join('');
   const kv=pickKotva(R);const nOk=R.oks.filter(Boolean).length;
   $('rep').innerHTML=`<div class="rh"><div><h1>Posouzení systému HeavyFix na účinky zatížení od sání větru a vlastní tíhy skladby KZS s těžkým obkladem</h1></div><img src="${$('logo').src}" alt="fischer"></div>
-  <div class="meta"><span>Název akce</span><b>${esc(S.nazev||'–')}</b><span>Datum</span><b>${today}</b><span>Typ nosného podkladu</span><b>${esc(S.podklad)}</b><span>Typ tepelné izolace</span><b>${esc(S.typTI)} ${esc(f(num(S.tTI)))}</b></div>
+  <div class="meta"><span>Název akce</span><b>${esc(S.nazev||'–')}</b><span>Datum</span><b>${today}</b><span>Typ nosného podkladu</span><b>${esc(S.podklad)}</b><span>Typ tepelné izolace</span><b>${esc(S.typTI)} ${esc(f(num(S.tTI)))} mm</b></div>
   ${secs}
   <h2>Doporučené kotvení</h2><div class="res"><table>
    <tr><td>celkové posouzení</td><td class="v"><span class="${nOk===5?'ok':'bad'}">${nOk===5?'VYHOVÍ':'NEVYHOVÍ'}</span></td><td class="u"></td></tr>
