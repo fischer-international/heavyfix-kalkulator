@@ -184,7 +184,7 @@ NRk:1.3,gMc:1.8,wEd:2.5,B:0.35,kotva:'automaticky',hefOvr:'',v:3,mer:'',FRk:'',p
 const KEY='heavyfix-kalk-v1';
 let S;try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=Object.assign({},DEF)}
 if(!(S.v>=2)){S.kotva='automaticky';S.v=2}
-if(!(S.v>=3)){if(!(num(S.plocha)>0))S.plocha=1;S.v=3}
+if(!(S.v>=3)){if(!(parseFloat(String(S.plocha).replace(',','.'))>0))S.plocha=1;S.v=3}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
