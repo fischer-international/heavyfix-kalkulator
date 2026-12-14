@@ -73,6 +73,8 @@ tr.chk td:first-child{font-weight:600}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .bars div.r{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 5.5em;gap:10px;align-items:center;padding:5px 0;font-size:14px}
 .bar{height:16px;background:var(--acc);border-radius:3px}
+.bar.lo{background:#1f9d55}.bar.hi{background:#e30613}
+b.mt{padding:1px 6px;border-radius:4px;color:#fff;white-space:nowrap}b.mt.lo{background:#1f9d55}b.mt.hi{background:#e30613}
 .bar.g{background:color-mix(in srgb,var(--ink) 55%,transparent)}
 .scroll{overflow-x:auto}
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 16px}
@@ -137,7 +139,7 @@ tr.chk td:first-child{font-weight:600}
     <div class="card"><h2>Vstupní údaje vrstev</h2><table id="tVrstvy"></table></div>
     <div class="card"><h2>Další vstupní údaje pro správný výpočet</h2><table id="tDalsi"></table></div>
     <div class="card"><h2>Rozměr izolačních desek</h2><table id="tDesky"></table></div>
-    <div class="card"><h2>Plošná hmotnost skladby</h2><div class="bars" id="bars"></div><p class="fine">Celková charakteristická plošná hmotnost m<sub>tot</sub> = <b id="bTot"></b> kg/m², návrhové zatížení g<sub>d</sub> = <b id="bGd"></b> kN/m².</p></div>
+    <div class="card"><h2>Plošná hmotnost skladby</h2><div class="bars" id="bars"></div><p class="fine">Celková charakteristická plošná hmotnost m<sub>tot</sub> = <b id="bTot"></b> kg/m² (<b id="bLim"></b>), návrhové zatížení g<sub>d</sub> = <b id="bGd"></b> kN/m².</p></div>
   </div>
 </section>
 
@@ -368,8 +370,8 @@ function render(){
   $('verd').innerHTML=VN.map((t,i)=>`<div><span>${t}<br><span class="fine">${f(VV[i][0],3)} / ${f(VV[i][1],3)} ${VV[i][2]}</span></span><span class="chip${R.oks[i]?'':' bad'}">${R.oks[i]?'VYHOVÍ':'NEVYHOVÍ'}</span></div>`).join('');
   // hmotnost
   const L=[['1 lepidlo izolantu',R.m1],['2 tepelný izolant',R.m2],['3 1. základní vrstva',R.m3],['4 2. základní vrstva',R.m4],['5 lepidlo obkladu',R.m5],['6 obklad vč. spár',R.m6]],mx=Math.max(...L.map(x=>x[1]||0),1);
-  $('bars').innerHTML=L.map(([t,v],i)=>`<div class="r"><span>${t}</span><div class="bar${i===5?'':' g'}" style="width:${Math.max(0,(v||0)/mx*100)}%"></div><span class="num">${f(v,1)} kg/m²</span></div>`).join('');
-  $('bTot').textContent=f(R.mtot,2);$('bGd').textContent=f(R.gd,2);
+  $('bars').innerHTML=L.map(([t,v],i)=>`<div class="r"><span>${t}</span><div class="bar${i===5?(R.mtot>85?' hi':' lo'):' g'}" style="width:${Math.max(0,(v||0)/mx*100)}%"></div><span class="num">${f(v,1)} kg/m²</span></div>`).join('');
+  $('bTot').textContent=f(R.mtot,2);$('bTot').className='mt '+(R.mtot>85?'hi':'lo');$('bLim').textContent=R.mtot>85?'překračuje limit 85 kg/m²':'do limitu 85 kg/m²';$('bLim').className='mt '+(R.mtot>85?'hi':'lo');$('bGd').textContent=f(R.gd,2);
   // materiál
   const kv=pickKotva(R),key=kv?kv[0]:(typeof R.l==='number'?'none':'nelze');
   if(key!==kotvaShown){kotvaShown=key;$('mKotvy').innerHTML=`<tr><th>Kód</th><th>Název</th><th class="num">m²</th><th class="num hide">ks/m²</th><th class="num">Celkem ks</th></tr>`+(kv?`<tr><td>${kv[0]}</td><td>${kv[1]}</td><td class="n"><input class="nb" id="i_plocha" data-k="plocha" type="text" inputmode="decimal" value="${esc(S.plocha??1)}" placeholder="1"></td><td class="n hide" data-ksm2></td><td class="n" id="mt_k"></td></tr>`:`<tr><td colspan="5" class="warn">${key==='nelze'?'NELZE KOTVIT – délka přesahuje 360 mm.':'V seznamu není dostatečně dlouhá kotva '+esc(R.kotva)+'.'}</td></tr>`)}
