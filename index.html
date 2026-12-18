@@ -97,6 +97,29 @@ b.mt{padding:1px 6px;border-radius:4px;color:#fff;white-space:nowrap}b.mt.lo{bac
 .verd{display:grid;gap:6px}
 .verd div{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
 .ph{border:2px dashed var(--line);border-radius:10px;padding:28px;text-align:center;color:var(--mut)}
+.obec-radek{display:flex;gap:8px}
+.hledani{position:relative;flex:1}
+.navrhy{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 4px);margin:0;padding:4px 0;list-style:none;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.15);max-height:320px;overflow-y:auto}
+.navrhy li{padding:10px 12px;cursor:pointer}
+.navrhy li:hover,.navrhy li.akt{background:var(--soft)}
+.navrhy li span{color:var(--mut);font-size:13px}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.tri label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mut)}
+.tri span{color:var(--ink);white-space:nowrap}
+.tri input{width:5.5em}
+.karta{border:2px solid rgba(0,0,0,.15);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.karta .kh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.karta .kn{font-size:20px;font-weight:700}
+.karta .kz{font-size:14px}
+.karta button{color:#2b2b2b;background:rgba(255,255,255,.75);border-color:currentColor}
+.karta select{max-width:100%}
+.karta .kp{font-size:13px;background:rgba(255,255,255,.85);color:#6b3d00;padding:6px 8px;border-radius:6px}
+.karta .lnk2{border:0;background:none;padding:0;min-height:0;font:inherit;font-weight:700;text-decoration:underline;color:inherit;cursor:pointer}
+.teren{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.teren button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:10px 12px;border:1px solid var(--line);background:var(--card)}
+.teren button span{font-size:13px;color:var(--mut)}
+.teren button.on{border:2px solid var(--ink);background:var(--soft)}
+@media(max-width:600px){.teren{grid-template-columns:minmax(0,1fr)}.tri{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.tri input{width:4.2em}}
 .rep{background:#fff;color:#111;max-width:210mm;margin:0 auto;padding:14mm 14mm 12mm;border:1px solid var(--line);border-radius:4px;font-size:12.5px;line-height:1.35;color-scheme:light}
 .rep .rh{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:2px solid #111;padding-bottom:8px;margin-bottom:10px}
 .rep .rh h1{font-size:19px;line-height:1.2;margin:0;letter-spacing:-.01em}
@@ -147,6 +170,15 @@ b.mt{padding:1px 6px;border-radius:4px;color:#fff;white-space:nowrap}b.mt.lo{bac
   <div class="tools"><button id="reset" type="button">Obnovit výchozí hodnoty</button><span class="fine">Hodnoty se pamatují v tomto prohlížeči. Žlutá pole se vyplňují, ostatní se počítají.</span></div>
   <div class="one">
     <div class="card"><h2>Název akce</h2><input id="i_nazev" class="text" type="text" placeholder="BD Horní, Praha" autocomplete="off"></div>
+    <div class="card" id="cVitr"><h2>Místo stavby a větrná oblast</h2>
+      <div class="obec-radek"><div class="hledani"><input id="obecQ" class="text" type="search" placeholder="Obec nebo PSČ" autocomplete="off" aria-label="Místo stavby"><ul id="navrhy" class="navrhy" role="listbox" hidden></ul></div><button type="button" id="polohaBtn">Moje poloha</button></div>
+      <p class="fine" id="obecInfo"></p>
+      <div class="tri"><label>Výška budovy<span><input class="nb" id="i_vyska" data-k="vyska" type="text" inputmode="decimal" value=""> m</span></label><label>Délka<span><input class="nb" id="i_delka" data-k="delka" type="text" inputmode="decimal" value=""> m</span></label><label>Šířka<span><input class="nb" id="i_sirka" data-k="sirka" type="text" inputmode="decimal" value=""> m</span></label></div>
+      <div id="karta" class="karta"></div>
+      <h3>Okolí budovy</h3><div class="teren" id="teren"></div>
+      <h3>Sání větru</h3><table id="tVitr"></table>
+      <p class="fine">Sání podle ČSN EN 1991-1-4 (q<sub>p</sub> v celé výšce budovy, c<sub>pe,10</sub> = −1,2 okraj, −0,8 plocha, γ<sub>Q</sub> = 1,5, okraj e/5), stejně jako v návrháři talířových hmoždinek. Do kalkulátoru se přenáší vybraná hodnota w<sub>Ed</sub>; v listu Kalkulátor ji lze přepsat.</p>
+    </div>
     <div class="card"><h2>Vstupní údaje vrstev</h2><table id="tVrstvy"></table></div>
     <div class="card"><h2>Další vstupní údaje pro správný výpočet</h2><table id="tDalsi"></table></div>
     <div class="card"><h2>Rozměr izolačních desek</h2><table id="tDesky"></table></div>
@@ -193,12 +225,14 @@ b.mt{padding:1px 6px;border-radius:4px;color:#fff;white-space:nowrap}b.mt.lo{bac
 {
 const DEF={nazev:'',tLepKZS:5,roLepKZS:1800,tTI:200,tZV1:3,roZV1:1800,tZV2:3,roZV2:1800,tLepObk:5,roLepObk:1800,mObk:40,
 podklad:'zdivo therm',typTI:'MW lamela',celo:'ANO',zkouska:'NE',tStena:220,dl:1,db:0.5,
-NRk:1.3,gMc:1.8,wEd:2.5,B:0.35,kotva:'automaticky',hefOvr:'',v:4,mer:'',FRk:'',plocha:1};
+NRk:1.3,gMc:1.8,wEdOvr:'',wZona:'okraj',obec:null,oblast:2,vyska:10,delka:15,sirka:10,teren:'III',B:0.35,kotva:'automaticky',hefOvr:'',v:5,mer:'',FRk:'',plocha:1};
 const KEY='heavyfix-kalk-v1';
+const num0=v=>parseFloat(String(v).replace(',','.'));
 let S;try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=Object.assign({},DEF)}
 if(!(S.v>=2)){S.kotva='automaticky';S.v=2}
 if(!(S.v>=4)){if(S.nazev==='Zlatý Lihovar')S.nazev='';}
 if(!(S.v>=3)){if(!(parseFloat(String(S.plocha).replace(',','.'))>0))S.plocha=1;S.v=3}
+if(!(S.v>=5)){if(S.wEd!==undefined&&num0(S.wEd)!==2.5&&isFinite(num0(S.wEd)))S.wEdOvr=String(S.wEd);delete S.wEd;S.v=5}
 if(!(S.v>=4))S.v=4;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
@@ -211,6 +245,14 @@ const KOTVY={'automaticky':null,'SXR 10 T':50,'SXRL 10 T':50,'SXRL 14 T':70};
 /* min. kotevní hloubka hef [mm] podle typu kotvy a podkladu (SXR 10 T jen beton a CPP) */
 const HEFT={'SXR 10 T':{'beton':50,'CPP':50},'SXRL 10 T':{'beton':50,'CPP':50,'zdivo therm':70,'VPC':70,'pórobeton':90},'SXRL 14 T':{'beton':70,'CPP':70,'zdivo therm':70,'VPC':70,'pórobeton':90}};
 const MAX10=290;
+/* ---- vítr: ČSN EN 1991-1-4 (převzato z návrháře talířových hmoždinek) ---- */
+const VB0={1:22.5,2:25,3:27.5,4:30,5:36},RIM=['I','II','III','IV','V'];
+const TEREN={'0':{z0:0.003,zmin:1},I:{z0:0.01,zmin:1},II:{z0:0.05,zmin:2},III:{z0:0.3,zmin:5},IV:{z0:1.0,zmin:10}};
+const TERENY=[['IV','Město','souvislá zástavba, okolní budovy nad 15 m'],['III','Vesnice, předměstí','rodinné domy, stromy, les'],['II','Volná krajina','pole a louky, ojedinělé stromy a budovy']];
+const CPE_OKRAJ=1.2,CPE_PLOCHA=0.8,GAMMA_Q=1.5,RHO=1.25;
+const BARVA={1:['#ffffff','#2b2b2b'],2:['#fbd386','#2b2b2b'],3:['#faaa06','#2b2b2b'],4:['#f479b2','#2b2b2b'],5:['#f40305','#ffffff']};
+function dynTlak(z,vb,t){const {z0,zmin}=TEREN[t]||TEREN.III;const ze=Math.max(z,zmin),kr=0.19*Math.pow(z0/0.05,0.07),ln=Math.log(ze/z0),vm=kr*ln*vb,iv=1/ln;return((1+7*iv)*0.5*RHO*vm*vm)/1000}
+function sani(h,d,w,o,t){const vb=VB0[o]||25,qp=dynTlak(h,vb,t),b=Math.max(d,w),e=Math.min(b,2*h);return{vb,qp,wPlocha:GAMMA_Q*qp*CPE_PLOCHA,wOkraj:GAMMA_Q*qp*CPE_OKRAJ,sirkaOkraje:e/5}}
 const GF=1.35,CS10T=52.8,VRD1=0.37,NRD1=1.04,GFOAM=1.3,NRD1b=1.04;
 const REF=[['Beton C12/15 a lepší',5.0,1.5],['Beton C20/25, moniérka min. 50 mm',3.5,1.6],['Plná pálená cihla',1.2,2.1],['Plná VPC cihla',2.5,2.1],['Dutinové betonové tvárnice ≥ 4 MPa',1.5,1.8],['Pálené prvky lehké do 1000 kg/m³',0.6,1.8],['Beton z lehkého kameniva (Liapor) ≥ 4 MPa',0.6,2.4],['Pórobeton (Ytong) ≥ 4 MPa',1.2,1.8]];
 const HEF=[['A',50,'min. 50','min. 70'],['B',50,'min. 50','min. 70'],['C','–','min. 70','min. 70'],['D','–','90','90']];
@@ -238,7 +280,8 @@ function calc(s){
   r.NRk=typeof r.FRk==='number'?Math.min(r.FRk,r.NRkT):r.NRkT;           // E39 MIN ignoruje text
   r.gMc=n('gMc'); r.NRd=r.NRk/r.gMc;                                    // E40–E41
   r.CS10t=CS10T; r.CS10u=s.typTI==='EPS'?70:s.typTI==='XPS'?100:40;      // E44–E45
-  r.VRd1=VRD1; r.wEd=n('wEd'); r.NRd1=NRD1;                             // E47–E49
+  const vt=sani(n('vyska'),n('delka'),n('sirka'),+s.oblast,s.teren); Object.assign(r,vt); r.wAuto=s.wZona==='plocha'?vt.wPlocha:vt.wOkraj; r.wRucne=isFinite(num(s.wEdOvr)); r.wEd=r.wRucne?num(s.wEdOvr):+r.wAuto.toFixed(2);
+  r.VRd1=VRD1; r.NRd1=NRD1;                             // E47–E49
   r.nRaw=r.CS10t/r.CS10u*(r.gd/r.VRd1+r.wEd/r.NRd1);                    // L50
   r.n=r.nRaw<5?5:r.nRaw; r.A1=1/r.n;                                    // E50–E51
   r.dl=n('dl'); r.db=n('db'); r.nDesky=r.n*r.dl*r.db*2;                 // E56–E58
@@ -307,7 +350,7 @@ const K=[
   ['deklarovaná hodnota odolnosti při stlačení 10 % TI výrobku použitého ve skladbě','CS(10)<sub>use,dec</sub>','CS10u','kPa',null,'Porovnat s TL pro použitý výrobek a případně upravit. Pro EPS použito 70F.'],
   ['návrhové zatížení na 1 m²','g<sub>d</sub>','gd','kN/m²',2],
   ['návrhová únosnost kotvy v prostém smyku (vlastní hmotnost)','V<sub>Rd1</sub>','VRd1','kN',null,'Převzato z TZ 060-056946 Tab. 3.2.1.'],
-  ['návrhové zatížení větrem','w<sub>Ed</sub>','!wEd','kPa',null,'Zjistit od statika nebo z kalkulátoru hmoždinek. Obvykle v ČR 2,5 kPa (max. 4,2).'],
+  ['návrhové zatížení větrem','w<sub>Ed</sub>','!wEd','kPa',null,'<span id="o_wInfo"></span>'],
   ['návrhová únosnost kotvy při protažení přes základní vrstvu','N<sub>Rd1</sub>','NRd1','kN',null,'Převzato z TZ 060-056946 Tab. 3.1.1.1.'],
   ['výpočtové množství kotev','n','n','ks/m²',2,'n = CS(10)<sub>test</sub> / CS(10)<sub>use,dec</sub> × (g<sub>d</sub>/V<sub>Rd1</sub> + w<sub>d</sub>/N<sub>Rd1</sub>), min. 5 ks/m². Nezaokrouhleno: <span id="o_nRaw" data-d="2"></span> ks/m².'],
   ['výpočtová plocha skladby připadající na 1 ks kotvy','A1','A1','m²',3]]],
@@ -335,7 +378,7 @@ const K=[
   ['min. kotevní hloubka v nosném podkladu','h<sub>ef</sub>','!hef','mm',null,'Automaticky podle typu kotvy a podkladu (<span id="o_hefAuto"></span> mm): SXRL 10 – beton, CPP 50 mm, zdivo therm, VPC 70 mm, pórobeton 90 mm; SXRL 14 – beton, CPP, zdivo therm, VPC 70 mm, pórobeton 90 mm. Je-li třeba, změň ručně. Skupina podkladu: <span id="o_skup"></span>.'],
   ['tl. nenosné vrstvy','t<sub>fix</sub>','tfix','mm'],['min. délka rámové kotvy SXRL (volit nejbližší možnou délku &gt; l)','l','l','mm',0],['průměr vrtání','d<sub>0</sub>','d0','mm']]]
 ];
-const ED={NRk:inp('NRk'),gMc:inp('gMc'),wEd:inp('wEd'),B:inp('B'),kotva:'<span id="o_kotvaRes"></span>',hef:`<input class="nb" id="i_hefOvr" data-k="hefOvr" type="text" inputmode="decimal" placeholder="auto" value="${esc(S.hefOvr)}">`};
+const ED={NRk:inp('NRk'),gMc:inp('gMc'),wEd:`<input class="nb" id="i_wEdOvr" data-k="wEdOvr" type="text" inputmode="decimal" value="${esc(S.wEdOvr)}">`,B:inp('B'),kotva:'<span id="o_kotvaRes"></span>',hef:`<input class="nb" id="i_hefOvr" data-k="hefOvr" type="text" inputmode="decimal" placeholder="auto" value="${esc(S.hefOvr)}">`};
 const kHtml=K.map(([t,rows])=>`<div class="card"><h2>${t}</h2><table>${rows.map(([l,s,k,u,d,nt])=>{
   let c;
   if(k[0]==='!')c=ED[k.slice(1)];else if(k[0]==='?')c=`<span id="o_${k.slice(1)}" data-chk="1"></span>`;else if(k[0]==='=')c=`<span data-src="${k.slice(1)}"></span>`;else c=out(k,d);
@@ -394,6 +437,8 @@ function render(){
   $('mTal').innerHTML=`<tr><th>Kód</th><th>Název</th><th class="num">Počet kotev</th><th class="num">ks/kotvu</th><th class="num">Celkem ks</th></tr><tr><td>${tal[0]}</td><td>${tal[1]}</td><td class="n">${f(up(nTal),0)}</td><td class="n">1</td><td class="n"><b>${f(up(nTal),0)}</b></td></tr>`;
   const holes=s10+s14;MAT={kv,area,tk,tal,holes};
   $('mSan').innerHTML=`<tr><th>Kód</th><th>Název</th><th class="num">Počet děr</th><th class="num">Děr/kartuše</th><th class="num">ks kartuší</th></tr><tr><td>537573</td><td>SanRec 750 pro SXRL</td><td class="n">${f(up(holes),0)}</td><td class="n">80</td><td class="n">${f(up(up(holes)/80),0)}</td></tr><tr><td colspan="4"><b>Celkem SanRec 750</b></td><td class="n"><b>${f(up(up(holes)/80),0)}</b></td></tr>`;
+  renderKarta();
+  $('i_wEdOvr').placeholder=f(R.wAuto,2);$('o_wInfo').innerHTML=`Automaticky z větrné oblasti ${RIM[(+S.oblast||2)-1]}${S.obec?' ('+esc(S.obec.nazev)+')':''}, ${S.wZona==='plocha'?'plocha':'okraj'}: <b>${f(R.wAuto,2)} kPa</b>.`+(R.wRucne?' <span class="warn">Přepsáno ručně.</span> <button type="button" class="lnk" id="wReset">Vrátit výpočet</button>':' Lze přepsat ručně.');
   renderRep();
   draw();
 }
@@ -420,7 +465,7 @@ function renderRep(){
   const secs=K.slice(0,-1).map(([t,rows])=>`<h2>${t}</h2><table>${rows.map(([l,sy,k,u,d])=>`<tr><td>${l.replace(/<span id="o_lblKotev"><\/span>/,'potřebný počet rámových kotev '+esc(R.kotva))}</td><td class="s">${sy}</td><td class="v">${repVal(k,d)}</td><td class="u">${u||''}</td></tr>`).join('')}</table>`).join('');
   const kv=pickKotva(R);const nOk=R.oks.filter(Boolean).length;
   $('rep').innerHTML=`<div class="rh"><div><h1>Posouzení systému HeavyFix na účinky zatížení od sání větru a vlastní tíhy skladby KZS s těžkým obkladem</h1></div><img src="${$('logo').src}" alt="fischer"></div>
-  <div class="meta"><span>Název akce</span><b>${esc(S.nazev||'–')}</b><span>Datum</span><b>${today}</b><span>Typ nosného podkladu</span><b>${esc(S.podklad)}</b><span>Typ tepelné izolace</span><b>${esc(S.typTI)} ${esc(f(num(S.tTI)))} mm</b></div>
+  <div class="meta"><span>Název akce</span><b>${esc(S.nazev||'–')}</b><span>Datum</span><b>${today}</b><span>Typ nosného podkladu</span><b>${esc(S.podklad)}</b><span>Místo stavby</span><b>${S.obec?esc(S.obec.nazev+' (okres '+S.obec.okres+')'):'–'}</b><span>Větrná oblast</span><b>${RIM[(+S.oblast||2)-1]} (${f(VB0[+S.oblast||2])} m/s), terén ${esc(S.teren)}</b><span>Budova (v × d × š)</span><b>${esc(f(num(S.vyska)))} × ${esc(f(num(S.delka)))} × ${esc(f(num(S.sirka)))} m</b><span>Návrhové sání w<sub>Ed</sub></span><b>${f(R.wEd,2)} kPa${R.wRucne?' (zadáno ručně)':' ('+(S.wZona==='plocha'?'plocha':'okraj')+')'}</b><span>Typ tepelné izolace</span><b>${esc(S.typTI)} ${esc(f(num(S.tTI)))} mm</b></div>
   ${secs}
   <h2>Doporučené kotvení</h2><div class="res"><table>
    <tr><td>celkové posouzení</td><td class="v"><span class="${nOk===5?'ok':'bad'}">${nOk===5?'VYHOVÍ':'NEVYHOVÍ'}</span></td><td class="u"></td></tr>
@@ -468,9 +513,51 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(b.dataset.ref){const x=REF[+b.dataset.ref];S.NRk=x[1];S.gMc=x[2];$('i_NRk').value=f(x[1]);$('i_gMc').value=f(x[2]);save();render();location.hash='kalkulator'}
   if(b.id==='frkSug'&&b.dataset.v){S.FRk=b.dataset.v;$('i_FRk').value=f(+b.dataset.v);save();render()}
   if(b.id==='printBtn'){try{window.print()}catch(err){}$('printHint').textContent='Pokud se tiskové okno neotevřelo, jste v náhledu, kde je tisk zablokovaný. Na webovém odkazu (GitHub) funguje. Případně stiskněte Ctrl+P.'}
-  if(b.id==='reset'){S=JSON.parse(JSON.stringify(DEF));save();document.querySelectorAll('[data-k]').forEach(el=>el.value=S[el.dataset.k]??'');render()}});
+  if(b.id==='wReset'){S.wEdOvr='';$('i_wEdOvr').value='';save();render()}
+  if(b.id==='reset'){S=JSON.parse(JSON.stringify(DEF));save();$('obecQ').value='';$('obecInfo').textContent='';document.querySelectorAll('[data-k]').forEach(el=>el.value=S[el.dataset.k]??'');render()}});
 $('i_nazev').value=S.nazev;
 
+
+/* ---- místo stavby a větrná oblast ---- */
+let OBCE=null,OBL=null,obceP=null;
+const norm=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+function nactiObce(){obceP??=Promise.all([fetch('./obce.json').then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('./oblasti.json').then(r=>{if(!r.ok)throw 0;return r.json()})]).then(([o,b])=>{OBCE=o.map(([kod,nazev,okres,psc,lat,lon])=>({kod,nazev,okres,psc,lat,lon,n:norm(nazev)}));OBL=b;renderKarta();return OBCE}).catch(()=>{obceP=null;$('obecInfo').textContent='Seznam obcí se nepodařilo načíst. Zkontrolujte připojení a zkuste to znovu, nebo zvolte oblast ručně.';return null});return obceP}
+const oblastObce=k=>{const x=OBL&&OBL.obce[String(k)];return x>=1&&x<=5?x:undefined};
+const vyssiObl=k=>{const x=OBL&&OBL.hranice&&OBL.hranice[String(k)];return x>=1&&x<=5?x:undefined};
+function hledej(q){q=norm(q);if(!q||!OBCE)return[];const c=q.replace(/\s/g,'');if(/^\d+$/.test(c))return OBCE.filter(o=>o.psc.startsWith(c)).slice(0,8);const a=[],b=[];for(const o of OBCE){if(o.n.startsWith(q))a.push(o);else if(o.n.includes(q))b.push(o)}return a.concat(b).slice(0,8)}
+let navrhy=[],akt=0;const psc=p=>String(p).replace(/(\d{3})(\d{2})/,'$1 $2');
+function ukazNavrhy(){const q=$('obecQ').value,ul=$('navrhy');navrhy=hledej(q);akt=0;
+  if(!OBCE){ul.hidden=false;ul.innerHTML='<li class="nic">Načítám obce…</li>';return}
+  if(!navrhy.length){ul.hidden=q.trim().length<2;ul.innerHTML='<li class="nic">Nic nenalezeno</li>';return}
+  ul.hidden=false;ul.innerHTML=navrhy.map((o,i)=>`<li role="option" data-i="${i}"${i===0?' class="akt"':''}><b>${esc(o.nazev)}</b> <span>${psc(o.psc)} · okres ${esc(o.okres)}</span></li>`).join('')}
+function vyberObec(o,pozn){S.obec={kod:o.kod,nazev:o.nazev,okres:o.okres,psc:o.psc};const ob=oblastObce(o.kod);if(ob)S.oblast=ob;S.oblRucne=false;save();$('obecQ').value=o.nazev;$('navrhy').hidden=true;$('obecInfo').textContent=pozn||'';render()}
+function renderKarta(){const o=+S.oblast||2,ob=S.obec?oblastObce(S.obec.kod):undefined,vy=S.obec?vyssiObl(S.obec.kod):undefined,[bg,fg]=BARVA[o];
+  const sel=`<select id="oblSel" aria-label="Větrná oblast">${[1,2,3,4,5].map(x=>`<option value="${x}"${x===o?' selected':''}>${RIM[x-1]} – ${f(VB0[x])} m/s</option>`).join('')}</select>`;
+  const k=$('karta');k.style.background=bg;k.style.color=fg;
+  let zdroj;if(!S.obec)zdroj='Vyberte místo stavby a oblast se doplní sama, nebo ji zvolte ručně.';else if(ob===undefined)zdroj=OBL?`Pro obec ${esc(S.obec.nazev)} není oblast v mapě, zvolte ji ručně.`:'Načítám mapu oblastí…';else if(ob!==o)zdroj=`Zvoleno ručně. Podle mapy má obec ${esc(S.obec.nazev)} oblast ${RIM[ob-1]}. <button type="button" class="lnk2" id="oblVratit">Vrátit</button>`;else zdroj=`Podle mapy ČSN EN 1991-1-4 pro obec ${esc(S.obec.nazev)} (okres ${esc(S.obec.okres)})`;
+  const rucne=!S.obec||ob===undefined||S.oblRucne;
+  k.innerHTML=`<div class="kh"><div><div class="kn">Větrná oblast ${RIM[o-1]}</div><div class="kz">${f(VB0[o])} m/s</div></div>${S.obec&&ob!==undefined?`<button type="button" id="oblZmenit">${S.oblRucne?'Hotovo':'Změnit ručně'}</button>`:''}</div><div class="kz">${zdroj}</div>${rucne?`<div>${sel}</div>`:''}${vy&&vy>o?`<div class="kp">Do 3 km od obce začíná oblast ${RIM[vy-1]}. U budovy na kopci, na okraji obce nebo v exponované poloze zvolte vyšší oblast.</div>`:''}${o===5?'<div class="kp">Oblast V: charakteristickou hodnotu rychlosti větru určí příslušná pobočka ČHMÚ. Výpočet zatím počítá s 36 m/s.</div>':''}`;
+  $('teren').innerHTML=TERENY.map(([id,n,p])=>`<button type="button" data-teren="${id}" class="${S.teren===id?'on':''}"><b>${n}</b><span>${p}</span></button>`).join('');
+  const kPa=x=>f(x,2)+' kPa';
+  $('tVitr').innerHTML=row('základní rychlost větru v<sub>b</sub>',f(R.vb),'m/s')+row('maximální dynamický tlak q<sub>p</sub>',f(R.qp,2),'kN/m²')+row(`<label><input type="radio" name="wz" value="plocha"${S.wZona==='plocha'?' checked':''} style="min-height:0"> návrhové sání – plocha</label>`,f(R.wPlocha,2),'kPa')+row(`<label><input type="radio" name="wz" value="okraj"${S.wZona!=='plocha'?' checked':''} style="min-height:0"> návrhové sání – okraj (rozhodující)</label>`,f(R.wOkraj,2),'kPa')+row('šířka okrajové oblasti',f(R.sirkaOkraje,1),'m');
+}
+$('obecQ').addEventListener('focus',e=>{nactiObce();e.target.select();ukazNavrhy()});
+$('obecQ').addEventListener('input',()=>{nactiObce().then(ukazNavrhy);ukazNavrhy()});
+$('obecQ').addEventListener('blur',()=>setTimeout(()=>{$('navrhy').hidden=true;if(S.obec)$('obecQ').value=S.obec.nazev},150));
+$('obecQ').addEventListener('keydown',e=>{const ul=$('navrhy');if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!navrhy.length)return;akt=(akt+(e.key==='ArrowDown'?1:navrhy.length-1))%navrhy.length;ul.querySelectorAll('li').forEach((l,i)=>l.classList.toggle('akt',i===akt))}if(e.key==='Enter'&&navrhy[akt]){e.preventDefault();vyberObec(navrhy[akt])}if(e.key==='Escape')ul.hidden=true});
+$('navrhy').addEventListener('mousedown',e=>e.preventDefault());
+$('navrhy').addEventListener('click',e=>{const li=e.target.closest('li[data-i]');if(li)vyberObec(navrhy[+li.dataset.i])});
+$('polohaBtn').addEventListener('click',()=>{const info=$('obecInfo');if(!('geolocation' in navigator)){info.textContent='Tento prohlížeč polohu nepodporuje. Vyhledejte obec podle názvu nebo PSČ.';return}
+  $('polohaBtn').textContent='Hledám…';navigator.geolocation.getCurrentPosition(async pos=>{const seznam=OBCE||await nactiObce();$('polohaBtn').textContent='Moje poloha';if(!seznam)return;const {latitude:la,longitude:lo}=pos.coords,kx=Math.cos(la*Math.PI/180)*111.32;let best=null;for(const o of seznam){const km=Math.hypot((o.lon-lo)*kx,(o.lat-la)*110.57);if(!best||km<best.km)best={o,km}}
+   if(!best||best.km>25){info.textContent='V okolí vaší polohy jsme nenašli žádnou obec v ČR.';return}vyberObec(best.o,`Podle polohy zařízení (střed obce je ${f(best.km,1)} km od vás).`)},
+  err=>{$('polohaBtn').textContent='Moje poloha';info.textContent=err&&err.code===1?'Přístup k poloze není povolený. Povolte ho v prohlížeči, nebo vyhledejte obec podle názvu či PSČ.':'Polohu se nepodařilo zjistit. Vyhledejte obec podle názvu nebo PSČ.'},{enableHighAccuracy:false,timeout:15000,maximumAge:600000})});
+$('cVitr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.teren){S.teren=b.dataset.teren;save();render()}
+  if(b.id==='oblZmenit'){S.oblRucne=!S.oblRucne;save();renderKarta()}
+  if(b.id==='oblVratit'){S.oblast=oblastObce(S.obec.kod);S.oblRucne=false;save();render()}});
+$('cVitr').addEventListener('change',e=>{if(e.target.id==='oblSel'){S.oblast=+e.target.value;save();render()}if(e.target.name==='wz'){S.wZona=e.target.value;save();render()}});
+if(S.obec){$('obecQ').value=S.obec.nazev;nactiObce()}
+['vyska','delka','sirka'].forEach(k=>$('i_'+k).value=S[k]);
 /* ---- pevná hlavička ---- */
 const hdr=document.querySelector('header');let stuck=false;
 const onScroll=()=>{const y=window.scrollY;if(!stuck&&y>120){stuck=true;hdr.classList.add('stuck')}else if(stuck&&y<20){stuck=false;hdr.classList.remove('stuck')}};
