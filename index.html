@@ -43,7 +43,7 @@ h1{font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:
 .read span{font-size:13px;color:var(--mut)}
 .read .big b{color:var(--acc)}
 .read span.chip{color:#fff;font-size:18px}
-nav{display:flex;flex-wrap:wrap;gap:6px;margin:20px 0 0;border-bottom:2px solid var(--ink)}
+nav{display:flex;align-items:flex-end;flex-wrap:wrap;gap:6px;margin:20px 0 0;border-bottom:2px solid var(--ink)}
 nav a{padding:10px 16px;min-height:44px;display:flex;align-items:center;text-decoration:none;color:var(--ink);font-weight:500;border-radius:8px 8px 0 0;background:color-mix(in srgb,var(--card) 55%,transparent)}
 nav a[aria-current]{background:var(--ink);color:var(--bg)}
 nav a.soon{color:var(--mut)}
@@ -72,7 +72,9 @@ input:focus,select:focus,button:focus,nav a:focus{outline:3px solid var(--acc);o
 .text{width:100%}
 button{font:inherit;font-size:15px;min-height:40px;padding:6px 14px;border-radius:8px;border:1px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
 button:hover{background:var(--soft)}
-#printBtn{order:2;margin-left:auto;background:#e30613;border-color:#e30613;color:#fff;font-weight:600;padding:8px 18px}
+#printBtn{margin-left:auto;align-self:center;flex:none;white-space:nowrap;margin-bottom:6px;background:#e30613;border-color:#e30613;color:#fff;font-weight:600;padding:8px 18px}
+#printBtn[hidden]{display:none}
+header.stuck #printBtn{padding:6px 14px;margin-bottom:4px}
 #printBtn:hover{background:#b8050f;border-color:#b8050f}
 .lnk{border:0;background:none;color:var(--acc);padding:4px 0;min-height:0;font-size:13px;text-decoration:underline}
 .chip{display:inline-block;padding:3px 10px;border-radius:99px;font-weight:700;font-size:14px;letter-spacing:.02em;color:#fff;background:var(--ok)}
@@ -162,6 +164,7 @@ b.mt{padding:1px 6px;border-radius:4px;color:#fff;white-space:nowrap}b.mt.lo{bac
     <a href="#kalkulator">Kalkulátor</a>
     <a href="#material">Výpis materiálu</a>
     <a href="#tisk">Výstup do PDF</a>
+    <button id="printBtn" class="noprint" type="button" hidden>Tisk / uložit jako PDF</button>
   </nav>
 </header>
 
@@ -214,7 +217,7 @@ b.mt{padding:1px 6px;border-radius:4px;color:#fff;white-space:nowrap}b.mt.lo{bac
 </section>
 
 <section class="sheet" id="s-tisk">
-  <div class="tools noprint"><button id="printBtn" type="button">Tisk / uložit jako PDF</button><span class="fine" id="printHint">V tiskovém okně zvolte „Uložit jako PDF“. Tisk vždy vytiskne tento protokol, z kteréhokoli listu.</span></div>
+  <div class="tools noprint"><span class="fine" id="printHint">V tiskovém okně zvolte „Uložit jako PDF“. Tisk vždy vytiskne tento protokol, z kteréhokoli listu.</span></div>
   <article id="rep" class="rep"></article>
 </section>
 </main>
@@ -563,7 +566,7 @@ addEventListener('scroll',onScroll,{passive:true});onScroll();
 /* ---- listy (hash) ---- */
 const TABS=['vstupy','kalkulator','material','tisk'];
 function route(){const h=TABS.includes(location.hash.slice(1))?location.hash.slice(1):'vstupy';
-  TABS.forEach(t=>$('s-'+t).classList.toggle('on',t===h));
+  TABS.forEach(t=>$('s-'+t).classList.toggle('on',t===h));$('printBtn').hidden=h!=='tisk';
   document.querySelectorAll('#nav a').forEach(a=>a.getAttribute('href')==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));draw()}
 addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
 render();route();
