@@ -18,10 +18,21 @@
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px}
+html{scroll-padding-top:260px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
 .wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw)}
-header{padding:28px 0 10px}
+header{padding:28px 0 10px;position:sticky;top:0;z-index:20;background:var(--bg);box-shadow:0 0 0 100vmax var(--bg);clip-path:inset(0 -100vmax)}
+header.stuck{padding:10px 0 0;box-shadow:0 0 0 100vmax var(--bg),0 8px 14px -10px rgba(0,0,0,.35);clip-path:inset(0 -100vmax -24px)}
+header.stuck h1{font-size:22px;margin:0}
+header.stuck .sub{display:none}
+header.stuck .logo{height:26px}
+header.stuck .read{margin-top:8px}
+header.stuck .read div{padding:6px 12px}
+header.stuck .read b{font-size:20px}
+header.stuck .read span.chip{font-size:14px}
+header.stuck nav{margin-top:8px}
+header.stuck nav a{min-height:38px;padding:6px 14px}
+@media(max-width:600px){header.stuck h1{font-size:17px}header.stuck .logo{height:20px}header.stuck nav{flex-wrap:nowrap;overflow-x:auto}header.stuck nav a{flex:none}header.stuck .read{grid-template-columns:repeat(3,minmax(0,1fr))}header.stuck .read div:nth-child(n+4){display:none}header.stuck .read span{font-size:11px}}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px 24px;flex-wrap:wrap-reverse}
 .logo{height:clamp(28px,4vw,42px);width:auto;flex:none;margin-left:auto}
 h1{font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0 0 4px;font-weight:600;text-wrap:balance}
@@ -458,12 +469,16 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(b.id==='reset'){S=JSON.parse(JSON.stringify(DEF));save();document.querySelectorAll('[data-k]').forEach(el=>el.value=S[el.dataset.k]??'');render()}});
 $('i_nazev').value=S.nazev;
 
+/* ---- pevná hlavička ---- */
+const hdr=document.querySelector('header');let stuck=false;
+const onScroll=()=>{const y=window.scrollY;if(!stuck&&y>120){stuck=true;hdr.classList.add('stuck')}else if(stuck&&y<20){stuck=false;hdr.classList.remove('stuck')}};
+addEventListener('scroll',onScroll,{passive:true});onScroll();
 /* ---- listy (hash) ---- */
 const TABS=['vstupy','kalkulator','material','tisk'];
 function route(){const h=TABS.includes(location.hash.slice(1))?location.hash.slice(1):'vstupy';
   TABS.forEach(t=>$('s-'+t).classList.toggle('on',t===h));
   document.querySelectorAll('#nav a').forEach(a=>a.getAttribute('href')==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));draw()}
-addEventListener('hashchange',route);
+addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
 render();route();
 }
 </script>
